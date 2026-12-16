@@ -10,33 +10,35 @@ static int	square_to_index(const char *sq)
 }
 
 // ma notation: char<pos_depart>char<pos_arrivee> ex: "e2e4"
-// retourne <indice_depart><indice_arrivee> sur deux chiffres
-int	get_move(void)
+// retourne le coup avec start/end = indices des cases, -1/-1 si invalide
+t_move	get_move(void)
 {
 	char	ligne[16];
 	int		len;
-	int		start;
-	int		end;
-		int c;
+	int		c;
+	t_move	move;
+	t_move	invalid;
 
+	invalid.start = -1;
+	invalid.end = -1;
 	printf("Enter move \"<start><end>\": ");
 	fflush(stdout);
 	if (!fgets(ligne, sizeof(ligne), stdin))
-		return (-1);
+		return (invalid);
 	len = strlen(ligne);
 	if (len > 0 && ligne[len - 1] != '\n')
 	{
 		while ((c = getchar()) != '\n' && c != EOF)
 			;
-		return (-1);
+		return (invalid);
 	}
 	if (len > 0)
 		ligne[--len] = '\0';
 	if (len != 4)
-		return (-1);
-	start = square_to_index(ligne);
-	end = square_to_index(ligne + 2);
-	if (start < 0 || end < 0)
-		return (-1);
-	return (start * 100 + end);
+		return (invalid);
+	move.start = square_to_index(ligne);
+	move.end = square_to_index(ligne + 2);
+	if (move.start < 0 || move.end < 0)
+		return (invalid);
+	return (move);
 }

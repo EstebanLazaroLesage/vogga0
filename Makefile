@@ -14,6 +14,17 @@ BIN_DIR		= bin
 INCLUDES	= -I.
 
 SRCS		= board.c \
+			  utils.c \
+			  game_logic/play.c \
+			  game_logic/is_legal.c \
+			  game_logic/is_pinned.c \
+			  game_logic/is_check.c \
+			  game_logic/move/pawn_move.c \
+			  game_logic/move/rook_move.c \
+			  game_logic/move/bishop_move.c \
+			  game_logic/move/knight_move.c \
+			  game_logic/move/queen_move.c \
+			  game_logic/move/king_move.c \
 			  parsing/parse.c
 OBJS		= $(addprefix $(BIN_DIR)/, $(SRCS:.c=.o))
 HEADERS		= board.h
