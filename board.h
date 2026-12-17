@@ -19,6 +19,7 @@ typedef struct s_board
 	t_castle	*castle_white;
 	t_castle	*castle_black;
 	int			turn;
+	int			en_passant;
 }				t_board;
 
 // indices dans board->board (rangee 1 = 0..7, colonne a = 0), -1 si invalide
@@ -58,4 +59,7 @@ void			print_board(t_board *board);
 /* parsing/parse.c */
 t_move			get_move(void);
 
+int				is_diagonal_step(t_move move, int dir);
+int				is_en_passant(t_board *board, t_move move, int dir);
+int				is_valid_double_push(t_board *board, t_move move, int dir);
 #endif

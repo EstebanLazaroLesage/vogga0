@@ -3,6 +3,7 @@
 int	init_board(t_board *board)
 {
 	bzero(board, sizeof(t_board));
+	board->en_passant = -1;
 	board->board = strdup("RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr");
 	board->castle_white = malloc(sizeof(t_castle));
 	board->castle_black = malloc(sizeof(t_castle));
