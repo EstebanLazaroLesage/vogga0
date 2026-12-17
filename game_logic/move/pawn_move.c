@@ -26,6 +26,8 @@ int	pawn_move(t_board *board, t_move move)
 	int	dir;
 
 	dir = isupper(board->board[move.start]) ? 1 : -1;
+	if (tolower(board->board[move.start]) != 'p')
+		return (1);
 	if (is_diagonal_step(move, dir))
 	{
 		if (board->board[move.end] != '.'

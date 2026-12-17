@@ -1,10 +1,24 @@
 #include "board.h"
 
-// TODO: verifier le deplacement du king
+// TODO: verif si move mets king en echec
 // meme convention que is_pinned / is_check : 0 = ok, 1 = coup interdit
 int	king_move(t_board *board, t_move move)
 {
-	(void)board;
-	(void)move;
-	return (0);
+	int	abs_delta;
+
+	abs_delta = move.end - move.start
+		< 0 ? -(move.end - move.start) : move.end - move.start;
+	switch (abs_delta)
+	{
+	case 8:
+		return (0);
+	case 1:
+		return (0);
+	case 9:
+		return (0);
+	case 7:
+		return (0);
+	default:
+		return (1);
+	}
 }
