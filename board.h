@@ -28,6 +28,10 @@ typedef struct s_move
 {
 	int			start;
 	int			end;
+	int			col_start;
+	int			row_start;
+	int			col_end;
+	int			row_end;
 }				t_move;
 
 /* game_logic/play.c */
