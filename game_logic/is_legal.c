@@ -34,7 +34,11 @@ int	is_legal(t_board *board, t_move move)
 		return (0);
 	else if (board->board[move.start] == '.')
 		return (0);
-	else if (board->board[move.end] == 'k' || board->board[move.end] == 'K')
+	else if (tolower(board->board[move.end]) == 'k')
+		return (0);
+	else if (board->board[move.end] != '.'
+		&& !!isupper(board->board[move.end])
+		== !!isupper(board->board[move.start]))
 		return (0);
 	else if (!!isupper(board->board[move.start]) != (board->turn % 2 == 0))
 		return (0);

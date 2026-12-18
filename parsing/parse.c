@@ -21,10 +21,8 @@ t_move	get_move(void)
 
 	invalid.start = -1;
 	invalid.end = -1;
-	invalid.col_start = -1;
-	invalid.row_start = -1;
-	invalid.col_end = -1;
-	invalid.row_end = -1;
+	invalid.delta_col = 0;
+	invalid.delta_row = 0;
 	printf("Enter move \"<start><end>\": ");
 	fflush(stdout);
 	if (!fgets(ligne, sizeof(ligne), stdin))
@@ -44,9 +42,7 @@ t_move	get_move(void)
 	move.end = square_to_index(ligne + 2);
 	if (move.start < 0 || move.end < 0)
 		return (invalid);
-	move.col_start = move.start % 8;
-	move.row_start = move.start / 8;
-	move.col_end = move.end % 8;
-	move.row_end = move.end / 8;
+	move.delta_col = move.end % 8 - move.start % 8;
+	move.delta_row = move.end / 8 - move.start / 8;
 	return (move);
 }

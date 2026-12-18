@@ -39,21 +39,35 @@ static const char	**piece_sprite(char piece)
 #define FG_BLACK	"\033[1;38;2;0;0;0m"
 #define RESET		"\033[0m"
 
+// Taille du terminal en lignes / colonnes, 0 / 0 si la sortie n'est pas un
+// terminal (redirection vers un fichier ou un pipe) : pas de centrage alors.
+static void	term_size(int *rows, int *cols)
+{
+	struct winsize	ws;
+
+	*rows = 0;
+	*cols = 0;
+	if (!isatty(STDOUT_FILENO))
+		return ;
+	*rows = 24;
+	*cols = 80;
+	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) != 0)
+		return ;
+	if (ws.ws_row > 0)
+		*rows = ws.ws_row;
+	if (ws.ws_col > 0)
+		*cols = ws.ws_col;
+}
+
 // Pousse le contenu visible dans l'historique du terminal (scrollback) au lieu
 // de l'effacer : l'ecran ne montre que la position courante, les coups
 // precedents restent accessibles en remontant a la molette.
 // Depuis la ligne r du curseur, `rows` sauts de ligne font defiler exactement
 // les r lignes deja ecrites, puis on revient en haut a gauche.
-static void	scroll_away(void)
+static void	scroll_away(int rows)
 {
-	struct winsize	ws;
-	int				rows;
-
-	if (!isatty(STDOUT_FILENO))
+	if (rows <= 0)
 		return ;
-	rows = 24;
-	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_row > 0)
-		rows = ws.ws_row;
 	for (int i = 0; i < rows; i++)
 		putchar('\n');
 	printf("\033[H");
@@ -66,6 +80,16 @@ static void	scroll_away(void)
 #define SQ_H		4
 #define SQ_PAD_X	1
 #define SQ_W		(SPR_W + 2 * SQ_PAD_X)
+
+// Encombrement de l'affichage, pour le centrer dans le terminal.
+// Largeur : 4 colonnes pour le numero de rangee + 8 cases.
+// Hauteur : ligne vide + 8 rangees + lettres + ligne vide + trait,
+// plus BELOW_H lignes ecrites ensuite par game_loop ("Wrong move" et
+// l'invite de saisie du coup) qu'on garde visibles sous le plateau.
+#define LABEL_W		4
+#define DISPLAY_W		(LABEL_W + 8 * SQ_W)
+#define DISPLAY_H		(1 + 8 * SQ_H + 1 + 2)
+#define BELOW_H		2
 
 static int	sprite_px(const char **sprite, int y, int x)
 {
@@ -98,17 +122,46 @@ static void	print_square_line(const char **sprite, int line)
 	printf("%*s", SQ_PAD_X, "");
 }
 
+// marges negatives (terminal trop petit) ramenees a 0 : on colle a gauche/haut
+static int	margin(int available, int used)
+{
+	if (available <= used)
+		return (0);
+	return ((available - used) / 2);
+}
+
+// trait centre sous les cases (sans compter la colonne des numeros)
+static void	print_turn(t_board *board, int mx)
+{
+	const char	*text;
+
+	if (board->turn % 2 == 0)
+		text = "Trait aux blancs";
+	else
+		text = "Trait aux noirs";
+	printf("\n%*s%s\n", mx + LABEL_W + margin(8 * SQ_W, strlen(text)), "",
+		text);
+}
+
 // a1 est une case sombre : (rang + colonne) pair = sombre
 void	print_board(t_board *board)
 {
 	char	piece;
+	int		rows;
+	int		cols;
+	int		mx;
 
-	scroll_away();
+	term_size(&rows, &cols);
+	scroll_away(rows);
+	mx = margin(cols, DISPLAY_W);
+	for (int i = margin(rows, DISPLAY_H + BELOW_H); i > 0; i--)
+		putchar('\n');
 	printf("\n");
 	for (int rank = 7; rank >= 0; rank--)
 	{
 		for (int line = 0; line < SQ_H; line++)
 		{
+			printf("%*s", mx, "");
 			if (line == SQ_H / 2)
 				printf("  %d ", rank + 1);
 			else
@@ -124,12 +177,9 @@ void	print_board(t_board *board)
 			printf("\n");
 		}
 	}
-	printf("    ");
+	printf("%*s", mx + LABEL_W, "");
 	for (int file = 0; file < 8; file++)
 		printf("%*s%c%*s", SQ_W / 2, "", 'a' + file, SQ_W - SQ_W / 2 - 1, "");
 	printf("\n");
-	if (board->turn % 2 == 0)
-		printf("\n  Trait aux blancs\n");
-	else
-		printf("\n  Trait aux noirs\n");
+	print_turn(board, mx);
 }

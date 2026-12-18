@@ -23,15 +23,16 @@ typedef struct s_board
 	int			check;
 }				t_board;
 
-// indices dans board->board (rangee 1 = 0..7, colonne a = 0), -1 si invalide
+// start / end : indices dans board->board (rangee 1 = 0..7, colonne a = 0),
+// -1 si invalide
+// delta_col / delta_row : deplacement signe (arrivee - depart) en colonnes et
+// en rangees, ex: e2e4 -> delta_col = 0, delta_row = 2
 typedef struct s_move
 {
 	int			start;
 	int			end;
-	int			col_start;
-	int			row_start;
-	int			col_end;
-	int			row_end;
+	int			delta_col;
+	int			delta_row;
 }				t_move;
 
 /* game_logic/play.c */
@@ -56,6 +57,10 @@ int				bishop_move(t_board *board, t_move move);
 int				knight_move(t_board *board, t_move move);
 int				queen_move(t_board *board, t_move move);
 int				king_move(t_board *board, t_move move);
+
+/* game_logic/move/slide_move.c */
+int				get_sign(int num);
+int				slide_move(t_board *board, t_move move);
 
 /* utils.c */
 int				init_board(t_board *board);

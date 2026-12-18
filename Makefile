@@ -25,6 +25,7 @@ SRCS		= board.c \
 			  game_logic/move/knight_move.c \
 			  game_logic/move/queen_move.c \
 			  game_logic/move/king_move.c \
+			  game_logic/move/slide_move.c \
 			  parsing/parse.c \
 			  display/print_board.c
 OBJS		= $(addprefix $(BIN_DIR)/, $(SRCS:.c=.o))
