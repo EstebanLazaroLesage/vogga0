@@ -6,8 +6,9 @@ int	king_move(t_board *board, t_move move)
 {
 	int	abs_delta;
 
-	abs_delta = move.end - move.start
-		< 0 ? -(move.end - move.start) : move.end - move.start;
+	abs_delta = abs(move.end - move.start);
+	if (tolower(board->board[move.start]) != 'k')
+		return (1);
 	switch (abs_delta)
 	{
 	case 8:

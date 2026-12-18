@@ -4,21 +4,11 @@ int	init_board(t_board *board)
 {
 	bzero(board, sizeof(t_board));
 	board->en_passant = -1;
-	board->board = strdup("RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr");
+	memcpy(board->board,
+		"RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr", 64);
 	board->castle_white = malloc(sizeof(t_castle));
 	board->castle_black = malloc(sizeof(t_castle));
-	if (!board->board || !board->castle_black || !board->castle_white)
+	if (!board->castle_black || !board->castle_white)
 		return (0);
 	return (1);
-}
-
-void	print_board(t_board *board)
-{
-	printf("\n");
-	for (int rank = 7; rank >= 0; rank--)
-	{
-		for (int file = 0; file < 8; file++)
-			printf("%c", board->board[rank * 8 + file]);
-		printf("\n");
-	}
 }

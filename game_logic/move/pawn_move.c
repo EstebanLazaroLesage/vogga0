@@ -1,11 +1,5 @@
 #include "board.h"
 
-int	is_diagonal_step(t_move move, int dir)
-{
-	return (((move.end - move.start) == 7 * dir || (move.end - move.start) == 9
-			* dir) && abs(move.end % 8 - move.start % 8) == 1);
-}
-
 int	is_valid_double_push(t_board *board, t_move move, int dir)
 {
 	return ((move.end - move.start) == 16 * dir && ((dir == 1 && move.start >= 8
@@ -14,34 +8,42 @@ int	is_valid_double_push(t_board *board, t_move move, int dir)
 		* dir] == '.' && board->board[move.end] == '.');
 }
 
-int	is_en_passant(t_board *board, t_move move, int dir)
+int	is_valid_capture(t_board *board, t_move move)
 {
-	return (board->en_passant != -1 && is_diagonal_step(move, dir)
-		&& move.end == board->en_passant);
+	if (board->board[move.end] != '.' && board->en_passant != -1)
+		return (0);
+	else if (board->en_passant != -1 && move.end == board->en_passant)
+		return (0);
+	return (1);
 }
 
 // meme convention que is_pinned / is_check : 0 = ok, 1 = coup interdit
 int	pawn_move(t_board *board, t_move move)
 {
-	int	dir;
+	int	abs_delta;
 
-	dir = isupper(board->board[move.start]) ? 1 : -1;
+	abs_delta = abs(move.end - move.start);
 	if (tolower(board->board[move.start]) != 'p')
 		return (1);
-	if (is_diagonal_step(move, dir))
+	switch (abs_delta)
 	{
-		if (board->board[move.end] != '.'
-			&& !!isupper(board->board[move.end]) != (dir == 1))
+	case 8:
+		return (0);
+	case 7:
+		if (is_valid_capture(board, move))
 			return (0);
+		break ;
+	case 9:
+		if (is_valid_capture(board, move))
+			return (0);
+		break ;
+	case 16:
+		if (is_valid_double_push(board, move,
+				!!isupper(board->board[move.start]) ? 1 : -1))
+			return (0);
+		break ;
+	default:
+		return (1);
 	}
-	if (is_en_passant(board, move, dir))
-	{
-		board->board[board->en_passant - 8 * dir] = '.';
-		return (0);
-	}
-	if (board->board[move.end] == '.' && (move.end - move.start) == 8 * dir)
-		return (0);
-	if (is_valid_double_push(board, move, dir))
-		return (0);
 	return (1);
 }
