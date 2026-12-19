@@ -6,6 +6,7 @@
 # include <string.h>
 
 # define RANKS "01234567"
+# define MOVE_EOF -2
 
 typedef struct s_castle
 {

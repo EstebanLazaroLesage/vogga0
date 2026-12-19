@@ -25,7 +25,8 @@ int	is_valid_capture(t_board *board, t_move move)
 }
 
 // meme convention que is_pinned / is_check : 0 = ok, 1 = coup interdit
-// dir : sens de marche du pion en rangees, +1 pour les blancs, -1 pour les noirs
+// dir : sens de marche du pion en rangees, +1 pour les blancs,
+// -1 pour les noirs
 int	pawn_move(t_board *board, t_move move)
 {
 	int	dir;
