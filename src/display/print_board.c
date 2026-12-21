@@ -1,9 +1,7 @@
 #include "display.h"
-#include "ai.h"
 #include "rules.h"
 #include <sys/ioctl.h>
 #include <unistd.h>
-#include <time.h>
 
 // Pieces dessinees en pixel art : 7 pixels de large sur 6 de haut.
 // Chaque caractere affiche 2 pixels verticaux grace aux demi-blocs
@@ -82,13 +80,12 @@ static void	scroll_away(int rows)
 
 // Encombrement de l'affichage, pour le centrer dans le terminal.
 // Largeur : 4 colonnes pour le numero de rangee + 8 cases.
-// Hauteur : note des noirs + 8 rangees + lettres + note des blancs
-// + ligne vide + ligne d'etat (trait, echec, mat ou pat) + ligne de stats,
-// plus BELOW_H lignes ecrites ensuite par game_loop ("Wrong move" et
+// Hauteur : 8 rangees + lettres + ligne vide + ligne d'etat
+// (numero du coup, trait, echec, mat ou pat), plus BELOW_H lignes ecrites ensuite par game_loop ("Wrong move" et
 // l'invite de saisie du coup) qu'on garde visibles sous le plateau.
 #define LABEL_W		4
 #define LAYOUT_W		(LABEL_W + 8 * SQ_W)
-#define LAYOUT_H		(1 + 8 * SQ_H + 1 + 1 + 3)
+#define LAYOUT_H		(8 * SQ_H + 1 + 2)
 #define BELOW_H		2
 
 static int	sprite_px(const char **sprite, int y, int x)
@@ -129,189 +126,12 @@ static int	margin(int available, int used)
 	return ((available - used) / 2);
 }
 
-// Pieces prises, dans l'ordre "pnbrq" : nombre de chaque piece au depart,
-// valeur en points pour le bilan materiel, et symbole affiche
-static const char	*g_taken_order = "pnbrq";
-static const int	g_start_count[5] = {8, 2, 2, 2, 1};
-static const int	g_points[5] = {1, 3, 3, 5, 9};
-static const char	*g_taken_glyph[5] = {"\u265F", "\u265E", "\u265D",
-	"\u265C", "\u265B"};
-
-// en points (sans le roi) ; count = nombre de pieces par type
-static int	material(t_board *board, int white, int *count)
-{
-	const char	*found;
-	char		piece;
-	int			points;
-
-	points = 0;
-	for (int i = 0; i < 5; i++)
-		count[i] = 0;
-	for (int square = 0; square < 64; square++)
-	{
-		piece = board->board[square];
-		if (piece == '.' || !!isupper(piece) != white)
-			continue ;
-		found = strchr(g_taken_order, tolower(piece));
-		if (!found)
-			continue ;
-		count[found - g_taken_order]++;
-		points += g_points[found - g_taken_order];
-	}
-	return (points);
-}
-
-// pieces qui manquent a l'adversaire, puis l'avance materielle : "  ♟♟♞ +4"
-static void	print_taken(t_board *board, int white)
-{
-	int	mine[5];
-	int	theirs[5];
-	int	lead;
-
-	lead = material(board, white, mine) - material(board, !white, theirs);
-	printf("  ");
-	for (int i = 0; i < 5; i++)
-		for (int n = g_start_count[i] - theirs[i]; n > 0; n--)
-			printf("%s", g_taken_glyph[i]);
-	if (lead > 0)
-		printf(" +%d", lead);
-}
-
-// "White: +3.20  ♟♞ +3", en entiers (centiemes de pion)
-static void	print_eval(t_board *board, int white, int mx)
-{
-	char	sign;
-	int		score;
-
-	score = white ? evaluate_white(board) : -evaluate_white(board);
-	sign = ' ';
-	if (score > 0)
-		sign = '+';
-	else if (score < 0)
-		sign = '-';
-	printf("%*s%s: %c%d.%02d", mx + LABEL_W, "", white ? "White" : "Black",
-		sign, abs(score) / 100, abs(score) % 100);
-	print_taken(board, white);
-	printf("\n");
-}
-
-// fin du dernier affichage des stats : debut du temps de l'IA
-static struct timespec	g_mark;
-
-static long	ms_since_mark(void)
-{
-	struct timespec	now;
-
-	clock_gettime(CLOCK_MONOTONIC, &now);
-	return ((now.tv_sec - g_mark.tv_sec) * 1000 + (now.tv_nsec
-			- g_mark.tv_nsec) / 1000000);
-}
-
-static double	seconds_since(struct timespec *start)
-{
-	struct timespec	now;
-
-	clock_gettime(CLOCK_MONOTONIC, &now);
-	return ((now.tv_sec - start->tv_sec) + (now.tv_nsec - start->tv_nsec)
-		/ 1e9);
-}
-
-// Vitesse PRESUMEE de l'IA (positions/s) : chronometre le travail d'une
-// position de minimax, garde la meilleure de BENCH_RUNS mesures.
-// SPEED_COEF : la plupart des vraies positions sont des feuilles de
-// quiescence, plus rapides. Regle le 20/12/2026 sur un vrai comptage
-// (~310 k/s, +-15 %, sans -O) : a re-regler si l'IA ou les flags changent
-#define BENCH_RUNS	5
-#define BENCH_MS	10
-#define SPEED_COEF	1.6
-
-static long	presumed_speed(t_board *board)
-{
-	struct timespec	start;
-	t_move_list		list;
-	t_board			copy;
-	double			best;
-	double			elapsed;
-	long			count;
-
-	best = 0;
-	for (int run = 0; run < BENCH_RUNS; run++)
-	{
-		count = 0;
-		clock_gettime(CLOCK_MONOTONIC, &start);
-		do
-		{
-			mate(board, &list);
-			order_moves(board, &list);
-			copy = *board;
-			play_move(&copy, list.moves[count % list.count]);
-			evaluate_white(&copy);
-			count++;
-			elapsed = seconds_since(&start);
-		} while (elapsed < BENCH_MS / 1000.0);
-		if (count / elapsed > best)
-			best = count / elapsed;
-	}
-	return ((long)(best * SPEED_COEF));
-}
-
-static void	add_ai_speed(char *text, int size, long ms, long per_sec)
-{
-	int	len;
-
-	len = snprintf(text, size, "  |  AI: %ld.%02ld s", ms / 1000, ms % 1000
-			/ 10);
-	if (per_sec >= 1000000)
-		snprintf(text + len, size - len, ", ~%ld.%ld M nodes/s", per_sec
-			/ 1000000, per_sec % 1000000 / 100000);
-	else if (per_sec >= 1000)
-		snprintf(text + len, size - len, ", ~%ld k nodes/s", per_sec / 1000);
-	else if (per_sec > 0)
-		snprintf(text + len, size - len, ", ~%ld nodes/s", per_sec);
-}
-
-// le temps entre deux affichages est celui de l'IA si elle vient de jouer
-// (turn a change et le dernier coup n'est pas celui de l'humain).
-// La vitesse est mesuree juste avant sa recherche, hors de son temps
-static void	print_stats(t_board *board, int flipped, int mx)
-{
-	static int	last_turn = -1;
-	static long	ai_ms = -1;
-	static long	speed = 0;
-	static long	ai_speed = 0;
-	t_move_list	list;
-	char		text[128];
-	long		ms;
-	int			len;
-	int			white_to_move;
-
-	ms = ms_since_mark();
-	white_to_move = board->turn % 2 == 0;
-	if (last_turn != -1 && board->turn != last_turn && white_to_move != flipped)
-	{
-		ai_ms = ms;
-		ai_speed = speed;
-	}
-	last_turn = board->turn;
-	list.count = 0;
-	gen_legal_moves(board, &list);
-	len = snprintf(text, sizeof(text), "Move %d  |  %d legal moves",
-			board->turn / 2 + 1, list.count);
-	if (ai_ms >= 0)
-		add_ai_speed(text + len, sizeof(text) - len, ai_ms, ai_speed);
-	printf("%*s%s\n", mx + LABEL_W + margin(8 * SQ_W, strlen(text)), "",
-		text);
-	fflush(stdout);
-	if (white_to_move == flipped && list.count > 0)
-		speed = presumed_speed(board);
-	clock_gettime(CLOCK_MONOTONIC, &g_mark);
-}
-
 static void	print_status(t_board *board, int mx)
 {
 	t_move_list		list;
 	t_game_state	state;
 	const char		*text;
+	char			line[64];
 	int				white_to_move;
 	int				king;
 
@@ -329,8 +149,10 @@ static void	print_status(t_board *board, int mx)
 			: "Black to move: check!";
 	else
 		text = white_to_move ? "White to move" : "Black to move";
-	printf("\n%*s%s\n", mx + LABEL_W + margin(8 * SQ_W, strlen(text)), "",
-		text);
+	snprintf(line, sizeof(line), "Move %d  |  %s", board->turn / 2 + 1, text);
+	printf("\n%*s%s\n", mx + LABEL_W + margin(8 * SQ_W, strlen(line)), "",
+		line);
+	fflush(stdout);
 }
 
 // (rang + colonne) pair = case sombre
@@ -348,7 +170,6 @@ void	print_board(t_board *board, int flipped)
 	mx = margin(cols, LAYOUT_W);
 	for (int i = margin(rows, LAYOUT_H + BELOW_H); i > 0; i--)
 		putchar('\n');
-	print_eval(board, flipped, mx);
 	for (int row = 0; row < 8; row++)
 	{
 		rank = flipped ? row : 7 - row;
@@ -376,7 +197,5 @@ void	print_board(t_board *board, int flipped)
 		printf("%*s%c%*s", SQ_W / 2, "", flipped ? 'h' - col : 'a' + col,
 			SQ_W - SQ_W / 2 - 1, "");
 	printf("\n");
-	print_eval(board, !flipped, mx);
 	print_status(board, mx);
-	print_stats(board, flipped, mx);
 }
