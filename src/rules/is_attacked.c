@@ -1,6 +1,7 @@
 #include "rules.h"
 #include "directions.h"
 
+// 1 if a knight of the given letter is one jump away from square
 static int	knight_attacks(t_board *board, int square, char knight)
 {
 	int	col;
@@ -17,6 +18,7 @@ static int	knight_attacks(t_board *board, int square, char knight)
 	return (0);
 }
 
+// 1 if the given king is next to square
 static int	king_attacks(t_board *board, int square, char king)
 {
 	int	col;
@@ -33,8 +35,8 @@ static int	king_attacks(t_board *board, int square, char king)
 	return (0);
 }
 
-// un pion attaque en diagonale vers l'avant : on le cherche une rangee
-// derriere square (en dessous pour un blanc)
+// a pawn attacks diagonally forward: look for it one rank behind square
+// (below it for a white pawn)
 static int	pawn_attacks(t_board *board, int square, int by_white)
 {
 	char	pawn;
@@ -54,7 +56,7 @@ static int	pawn_attacks(t_board *board, int square, int by_white)
 	return (0);
 }
 
-// '.' si on atteint le bord sans rien croiser
+// '.' if the edge is reached without meeting anything
 static char	first_piece(t_board *board, int square, int delta_col,
 		int delta_row)
 {
@@ -73,7 +75,7 @@ static char	first_piece(t_board *board, int square, int delta_col,
 	return ('.');
 }
 
-// diagonales -> fou ou dame, lignes droites -> tour ou dame
+// diagonals -> bishop or queen, straight lines -> rook or queen
 static int	slide_attacks(t_board *board, int square, int by_white)
 {
 	char	bishop;
@@ -99,6 +101,7 @@ static int	slide_attacks(t_board *board, int square, int by_white)
 	return (0);
 }
 
+// 1 if a piece of that color attacks square, looking outwards from it
 int	is_attacked(t_board *board, int square, int by_white)
 {
 	char	knight;

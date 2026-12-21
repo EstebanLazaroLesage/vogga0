@@ -1,7 +1,7 @@
 #include "game.h"
 #include "input.h"
 
-// -1 si l'argument n'est pas reconnu, MOVE_EOF sur Ctrl-D
+// -1 if the argument is not recognized, MOVE_EOF on Ctrl-D
 static int	choose_side(int argc, char **argv)
 {
 	if (argc < 2)
@@ -13,7 +13,7 @@ static int	choose_side(int argc, char **argv)
 	return (-1);
 }
 
-// ./chess_engine [white | black] ; sans argument, la couleur est demandee
+// ./vogga0 [white | black]; without an argument, the side is asked for
 int	main(int argc, char **argv)
 {
 	t_board	board;

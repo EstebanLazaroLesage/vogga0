@@ -1,5 +1,6 @@
 #include "rules.h"
 
+// plays the move on a copy, then checks whether the mover's king is attacked
 int	is_check(t_board *board, t_move move)
 {
 	t_board	copy_board;

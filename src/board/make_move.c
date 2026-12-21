@@ -1,6 +1,6 @@
 #include "board.h"
 
-// calcule les ecarts signes, ex: e2e4 -> delta_col = 0, delta_row = 2
+// computes the signed offsets, e.g. e2e4 -> delta_col = 0, delta_row = 2
 t_move	make_move(int start, int end)
 {
 	t_move	move;

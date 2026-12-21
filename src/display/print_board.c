@@ -3,9 +3,9 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-// Pieces dessinees en pixel art : 7 pixels de large sur 6 de haut.
-// Chaque caractere affiche 2 pixels verticaux grace aux demi-blocs
-// (haut, bas, plein), la couleur de la piece vient du texte (fg).
+// Pieces drawn in pixel art: 7 pixels wide by 6 pixels high.
+// Each character shows 2 vertical pixels using half-blocks
+// (upper, lower, full); the piece color comes from the text color (fg).
 #define SPR_W	7
 #define SPR_H	6
 
@@ -18,6 +18,7 @@ static const char	*g_sprites[6][SPR_H] = {
 	{"...#...", "..###..", "...#...", ".#####.", "..###..", "#######"},
 };
 
+// sprite of a piece, NULL for an empty square
 static const char	**piece_sprite(char piece)
 {
 	const char	*order = "pnbrqk";
@@ -31,16 +32,16 @@ static const char	**piece_sprite(char piece)
 	return (g_sprites[found - order]);
 }
 
-// Cases en tons moyens (luminance ~0.13 et ~0.27) : les pieces blanches
-// (blanc pur) et noires (noir pur) contrastent toutes deux sur chaque case,
-// ce qui garde les glyphes lisibles meme avec une petite police.
+// Mid-tone squares (luminance ~0.13 and ~0.27): white pieces (pure white)
+// and black pieces (pure black) both contrast on every square, which keeps
+// the glyphs readable even with a small font.
 #define SQ_DARK		"\033[48;2;125;100;72m"
 #define SQ_LIGHT	"\033[48;2;168;142;106m"
 #define FG_WHITE	"\033[1;38;2;255;255;255m"
 #define FG_BLACK	"\033[1;38;2;0;0;0m"
 #define RESET		"\033[0m"
 
-// 0 / 0 si la sortie n'est pas un terminal : pas de centrage
+// 0 / 0 if the output is not a terminal: no centering
 static void	term_size(int *rows, int *cols)
 {
 	struct winsize	ws;
@@ -59,8 +60,8 @@ static void	term_size(int *rows, int *cols)
 		*cols = ws.ws_col;
 }
 
-// pousse l'ecran dans l'historique au lieu de l'effacer : les positions
-// precedentes restent visibles en remontant
+// pushes the screen into the scrollback instead of clearing it: previous
+// positions stay visible when scrolling up
 static void	scroll_away(int rows)
 {
 	if (rows <= 0)
@@ -70,24 +71,26 @@ static void	scroll_away(int rows)
 	printf("\033[H");
 }
 
-// Taille d'une case : SQ_H lignes = 2 * SQ_H pixels de haut, le sprite est
-// centre avec SQ_PAD_X colonnes de marge a gauche et a droite et un pixel
-// de marge en haut et en bas. Une cellule de terminal est environ deux fois
-// plus haute que large, donc 9x4 donne des cases a peu pres carrees.
+// Square size: SQ_H lines = 2 * SQ_H pixels high, the sprite is centered
+// with SQ_PAD_X columns of margin on the left and right and one pixel of
+// margin at the top and bottom. A terminal cell is about twice as tall as
+// it is wide, so 9x4 gives roughly square squares.
 #define SQ_H		4
 #define SQ_PAD_X	1
 #define SQ_W		(SPR_W + 2 * SQ_PAD_X)
 
-// Encombrement de l'affichage, pour le centrer dans le terminal.
-// Largeur : 4 colonnes pour le numero de rangee + 8 cases.
-// Hauteur : 8 rangees + lettres + ligne vide + ligne d'etat
-// (numero du coup, trait, echec, mat ou pat), plus BELOW_H lignes ecrites ensuite par game_loop ("Wrong move" et
-// l'invite de saisie du coup) qu'on garde visibles sous le plateau.
+// Size of the display, used to center it in the terminal.
+// Width: 4 columns for the rank number + 8 squares.
+// Height: 8 ranks + file letters + empty line + status line (move number,
+// side to move, check, checkmate or stalemate), plus BELOW_H lines printed
+// afterwards by game_loop ("Wrong move" and the move prompt), kept visible
+// under the board.
 #define LABEL_W		4
 #define LAYOUT_W		(LABEL_W + 8 * SQ_W)
 #define LAYOUT_H		(8 * SQ_H + 1 + 2)
 #define BELOW_H		2
 
+// 1 if pixel (x, y) of the square is lit; row 0 is the top margin
 static int	sprite_px(const char **sprite, int y, int x)
 {
 	y -= 1;
@@ -96,7 +99,7 @@ static int	sprite_px(const char **sprite, int y, int x)
 	return (sprite[y][x] == '#');
 }
 
-// 2 pixels verticaux par caractere
+// 2 vertical pixels per character
 static void	print_square_line(const char **sprite, int line)
 {
 	int	top;
@@ -119,6 +122,7 @@ static void	print_square_line(const char **sprite, int line)
 	printf("%*s", SQ_PAD_X, "");
 }
 
+// left or top margin to center used inside available, 0 if it does not fit
 static int	margin(int available, int used)
 {
 	if (available <= used)
@@ -126,6 +130,7 @@ static int	margin(int available, int used)
 	return ((available - used) / 2);
 }
 
+// status line: move number, side to move, check, checkmate or stalemate
 static void	print_status(t_board *board, int mx)
 {
 	t_move_list		list;
@@ -155,7 +160,7 @@ static void	print_status(t_board *board, int mx)
 	fflush(stdout);
 }
 
-// (rang + colonne) pair = case sombre
+// (rank + file) even = dark square
 void	print_board(t_board *board, int flipped)
 {
 	char	piece;

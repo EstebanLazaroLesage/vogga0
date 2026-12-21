@@ -1,8 +1,8 @@
 #include "ai.h"
 #include "rules.h"
 
-// joue les prises jusqu'a une position calme ; ne rien prendre (stand pat)
-// est toujours possible, la note actuelle est donc un plancher
+// plays captures until the position is quiet; not capturing (stand pat) is
+// always possible, so the current score is a floor
 int	quiescence(t_board *board, int alpha, int beta)
 {
 	int			cur_eval;

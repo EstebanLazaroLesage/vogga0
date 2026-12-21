@@ -1,6 +1,6 @@
 #include "input.h"
 
-// "e2" -> 12, MOVE_INVALID si la case est invalide
+// "e2" -> 12, MOVE_INVALID if the square is invalid
 static int	square_to_index(const char *sq)
 {
 	if (sq[0] < 'a' || sq[0] > 'h' || sq[1] < '1' || sq[1] > '8')
@@ -8,7 +8,7 @@ static int	square_to_index(const char *sq)
 	return ((sq[1] - '1') * 8 + (sq[0] - 'a'));
 }
 
-// start = MOVE_INVALID si la saisie est invalide, MOVE_EOF sur Ctrl-D
+// start = MOVE_INVALID if the input is invalid, MOVE_EOF on Ctrl-D
 t_move	get_move(void)
 {
 	char	line[16];

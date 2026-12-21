@@ -1,5 +1,6 @@
 #include "rules.h"
 
+// 0 if the move is a clear diagonal or straight line, 1 otherwise
 int	queen_move(t_board *board, t_move move)
 {
 	if (tolower(board->board[move.start]) != 'q')

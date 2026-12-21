@@ -1,6 +1,6 @@
 #include "rules.h"
 
-// aucun coup legal : CHECKMATE si le roi est attaque, STALEMATE sinon
+// no legal move: CHECKMATE if the king is attacked, STALEMATE otherwise
 t_game_state	mate(t_board *board, t_move_list *list)
 {
 	int	white_to_move;

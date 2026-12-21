@@ -1,8 +1,8 @@
 #include "rules.h"
 
-// droit de roque, coin occupe par sa tour, cases vides entre les deux,
-// roi pas en echec ni sur une case traversee attaquee.
-// La case d'arrivee est verifiee ensuite par is_check
+// castling right, corner held by its rook, empty squares in between, king
+// not in check and not crossing an attacked square.
+// The end square is checked afterwards by is_check
 static int	is_valid_castle(t_board *board, t_move move)
 {
 	const t_castle	*rights;
@@ -31,6 +31,7 @@ static int	is_valid_castle(t_board *board, t_move move)
 	return (1);
 }
 
+// 0 for a one-square step or a valid castling, 1 otherwise
 int	king_move(t_board *board, t_move move)
 {
 	if (tolower(board->board[move.start]) != 'k')

@@ -1,6 +1,6 @@
 #include "rules.h"
 
-// 1 aussi si la case de depart est vide
+// also 1 if the start square is empty
 int	piece_move(t_board *board, t_move move)
 {
 	switch (board->board[move.start])
@@ -28,7 +28,7 @@ int	piece_move(t_board *board, t_move move)
 	}
 }
 
-// tests du moins cher au plus cher : is_check en dernier
+// tests from cheapest to most expensive: is_check last
 int	is_legal(t_board *board, t_move move)
 {
 	if (move.start == move.end)

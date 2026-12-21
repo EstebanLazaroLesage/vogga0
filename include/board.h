@@ -1,5 +1,5 @@
-// Le plateau et les coups : types partages par tout le projet, et les
-// fonctions qui creent ou modifient un plateau (src/board/)
+// The board and moves: types shared by the whole project, and the
+// functions that create or change a board (src/board/)
 
 #ifndef BOARD_H
 # define BOARD_H
@@ -8,12 +8,12 @@
 # include <stdlib.h>
 # include <string.h>
 
-// valeurs speciales de start renvoyees par get_move :
-// saisie invalide, ou entree fermee (Ctrl-D)
+// special values of start returned by get_move:
+// invalid input, or closed input (Ctrl-D)
 # define MOVE_INVALID -1
 # define MOVE_EOF -2
 
-// camps, compares a turn % 2 : turn pair = trait aux blancs
+// sides, compared with turn % 2: even turn = white to move
 # define WHITE 0
 # define BLACK 1
 
@@ -23,12 +23,12 @@ typedef struct s_castle
 	int			castle;
 }				t_castle;
 
-// board : 64 cases, index = rangee * 8 + colonne (a1 = 0, h1 = 7, h8 = 63).
-//         '.' = vide, MAJUSCULE = blanc, minuscule = noir (PNBRQK)
-// turn : nombre de coups joues, pair = aux blancs de jouer
-// en_passant : case de prise en passant possible, -1 sinon
-// king_white / king_black : case de chaque roi
-// Aucun pointeur : un t_board se copie par simple affectation (copy = *board)
+// board: 64 squares, index = rank * 8 + file (a1 = 0, h1 = 7, h8 = 63).
+//        '.' = empty, UPPERCASE = white, lowercase = black (PNBRQK)
+// turn: number of moves played, even = white to move
+// en_passant: square where en passant is possible, -1 otherwise
+// king_white / king_black: square of each king
+// No pointers: a t_board is copied with a plain assignment (copy = *board)
 typedef struct s_board
 {
 	char		board[64];
@@ -41,10 +41,10 @@ typedef struct s_board
 	int			king_black;
 }				t_board;
 
-// start / end : indices dans board->board (rangee 1 = 0..7, colonne a = 0),
-// -1 si invalide
-// delta_col / delta_row : deplacement signe (arrivee - depart) en colonnes et
-// en rangees, ex: e2e4 -> delta_col = 0, delta_row = 2
+// start / end: indices in board->board (rank 1 = 0..7, file a = 0),
+// -1 if invalid
+// delta_col / delta_row: signed offset (end - start) in files and ranks,
+// e.g. e2e4 -> delta_col = 0, delta_row = 2
 typedef struct s_move
 {
 	int			start;

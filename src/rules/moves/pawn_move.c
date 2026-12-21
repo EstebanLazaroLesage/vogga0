@@ -1,5 +1,6 @@
 #include "rules.h"
 
+// two squares forward from the starting rank, both squares empty
 static int	is_valid_double_push(t_board *board, t_move move, int dir)
 {
 	int	start_row;
@@ -13,7 +14,7 @@ static int	is_valid_double_push(t_board *board, t_move move, int dir)
 		&& board->board[move.end] == '.');
 }
 
-// piece sur la case d'arrivee (couleur verifiee par is_legal) ou en passant
+// piece on the end square (color checked by is_legal) or en passant
 static int	is_valid_capture(t_board *board, t_move move)
 {
 	if (board->board[move.end] != '.')
@@ -21,7 +22,7 @@ static int	is_valid_capture(t_board *board, t_move move)
 	return (board->en_passant != -1 && move.end == board->en_passant);
 }
 
-// dir : +1 pour les blancs, -1 pour les noirs
+// dir: +1 for white, -1 for black
 int	pawn_move(t_board *board, t_move move)
 {
 	int	dir;

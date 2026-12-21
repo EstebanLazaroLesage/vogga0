@@ -1,13 +1,13 @@
 #include "ai.h"
 
-// Tables de position (piece-square tables) : bonus ou malus en centiemes de
-// pion selon la case de la piece. Valeurs de la "Simplified Evaluation
-// Function" de Tomasz Michniewski (chessprogramming.org).
+// Piece-square tables: bonus or penalty in centipawns depending on the
+// piece's square. Values from Tomasz Michniewski's "Simplified Evaluation
+// Function" (chessprogramming.org).
 //
-// ORIENTATION : ecrites comme un echiquier vu par les blancs, RANGEE 8 EN
-// PREMIER (index 0 = a8, index 63 = h1). Notre plateau a a1 = 0, donc :
-//   piece blanche en case i : lire la table a (7 - i / 8) * 8 + i % 8
-//   piece noire   en case i : lire la table a i (miroir automatique)
+// ORIENTATION: written like a board seen from white's side, RANK 8 FIRST
+// (index 0 = a8, index 63 = h1). Our board has a1 = 0, so:
+//   white piece on square i: read the table at (7 - i / 8) * 8 + i % 8
+//   black piece on square i: read the table at i (automatic mirror)
 
 static const int	g_pawn_table[64] = {0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50,
 		50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5,
@@ -36,21 +36,21 @@ static const int	g_queen_table[64] = {-20, -10, -10, -5, -5, -10, -10, -20,
 		5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0,
 		5, 0, 0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20};
 
-// roi en milieu de partie : a l'abri derriere ses pions (apres le roque)
+// king in the middlegame: sheltered behind its pawns (after castling)
 static const int	g_king_middle_table[64] = {-30, -40, -40, -50, -50, -40,
 		-40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50,
 		-50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -20, -30,
 		-30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10,
 		20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20};
 
-// roi en finale : vient au centre
+// king in the endgame: comes to the center
 static const int	g_king_end_table[64] = {-50, -40, -30, -20, -20, -30, -40,
 		-50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30, 30, 20, -10,
 		-30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 30, 40, 40, 30, -10,
 		-30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -30, 0, 0, 0, 0, -30, -30,
 		-50, -30, -30, -30, -30, -30, -30, -50};
 
-// pieces qui decident si on est en finale, pour un camp
+// pieces that decide whether it is the endgame, for one side
 typedef struct s_material
 {
 	int				queens;
@@ -58,7 +58,7 @@ typedef struct s_material
 	int				minors;
 }					t_material;
 
-// case a lire dans une table : retournee pour une piece blanche
+// square to read in a table: flipped for a white piece
 static int	table_square(char piece, int square)
 {
 	if (isupper(piece))
@@ -66,7 +66,7 @@ static int	table_square(char piece, int square)
 	return (square);
 }
 
-// valeur + bonus de case ; 0 pour le roi, note a part selon la phase
+// value + square bonus; 0 for the king, scored separately by game phase
 static int	piece_value(char piece, int square)
 {
 	int	sq;
@@ -89,6 +89,7 @@ static int	piece_value(char piece, int square)
 	}
 }
 
+// counts queens, rooks and minor pieces, to detect the endgame
 static void	count_piece(t_material *material, char piece)
 {
 	piece = tolower(piece);
@@ -100,8 +101,8 @@ static void	count_piece(t_material *material, char piece)
 		material->minors++;
 }
 
-// finale : chaque camp sans dame, ou dame sans tour et avec au plus une
-// piece mineure
+// endgame: each side has no queen, or a queen with no rook and at most one
+// minor piece
 static int	is_endgame(t_material white, t_material black)
 {
 	int	white_ok;
@@ -112,7 +113,7 @@ static int	is_endgame(t_material white, t_material black)
 	return (white_ok && black_ok);
 }
 
-// rois notes apres la boucle : leur table depend du materiel compte
+// kings scored after the loop: their table depends on the material counted
 int	evaluate_white(t_board *board)
 {
 	const int	*king_table;

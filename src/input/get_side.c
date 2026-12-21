@@ -1,6 +1,6 @@
 #include "input.h"
 
-// redemande jusqu'a une reponse valide
+// asks again until the answer is valid
 int	get_side(void)
 {
 	char	line[16];

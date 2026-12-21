@@ -4,12 +4,14 @@
 #include "input.h"
 #include "ai.h"
 
+// prints the AI move in coordinate notation, e.g. "e7e5"
 static void	print_ai_move(t_move move)
 {
 	printf(" AI played: %c%d%c%d\n", 'a' + move.start % 8,
 		move.start / 8 + 1, 'a' + move.end % 8, move.end / 8 + 1);
 }
 
+// alternates human and AI moves until checkmate, stalemate or Ctrl-D
 int	game_loop(t_board *board, int human_side)
 {
 	t_move		move;
@@ -22,7 +24,7 @@ int	game_loop(t_board *board, int human_side)
 	ai_move = make_move(MOVE_INVALID, MOVE_INVALID);
 	while (1)
 	{
-		// on ne sort qu'apres l'affichage : la position finale reste visible
+		// only exit after printing: the final position stays visible
 		game_over = mate(board, &list) != ONGOING;
 		print_board(board, human_side == BLACK);
 		if (ai_move.start != MOVE_INVALID)

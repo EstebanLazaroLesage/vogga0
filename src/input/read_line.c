@@ -1,6 +1,6 @@
 #include "input.h"
 
-// sans le '\n' ; une ligne trop longue est videe et le reste jete
+// without the '\n'; a line that is too long is drained and the rest discarded
 int	read_line(char *line, int size)
 {
 	int	len;

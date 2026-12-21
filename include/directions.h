@@ -1,9 +1,9 @@
-// Deplacements des pieces, partages par is_attacked et le generateur de coups.
-// Chaque entree est un pas en (ecart de colonne, ecart de rangee) : on avance
-// en colonne / rangee et on s'arrete si l'une sort de 0..7, pour ne jamais
-// deborder du plateau (h1 + 1 != a2).
-// static : chaque .c qui inclut ce fichier a sa propre copie, sinon l'edition
-// des liens echoue (double definition) des que deux .c l'incluent.
+// Piece movements, shared by is_attacked and the move generator.
+// Each entry is a step as (file offset, rank offset): moves are computed in
+// files / ranks and stop when either leaves 0..7, so they never wrap around
+// the board (h1 + 1 != a2).
+// static: each .c that includes this file gets its own copy, otherwise linking
+// fails (multiple definition) as soon as two .c files include it.
 
 #ifndef DIRECTIONS_H
 # define DIRECTIONS_H
@@ -13,19 +13,19 @@
 # define NB_DIAGONALS		4
 # define NB_LINES			4
 
-// cavalier : les 8 sauts en L
+// knight: the 8 L-shaped jumps
 static const int	g_knight_jumps[NB_KNIGHT_JUMPS][2] = {
 	{1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}, {-2, 1}, {-1, 2}};
 
-// roi : les 8 cases voisines
+// king: the 8 neighboring squares
 static const int	g_king_steps[NB_KING_STEPS][2] = {
 	{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
 
-// fou (et dame) : les 4 diagonales, a repeter case par case
+// bishop (and queen): the 4 diagonals, repeated square by square
 static const int	g_diagonals[NB_DIAGONALS][2] = {
 	{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 
-// tour (et dame) : les 4 lignes droites, a repeter case par case
+// rook (and queen): the 4 straight lines, repeated square by square
 static const int	g_lines[NB_LINES][2] = {
 	{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 

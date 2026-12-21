@@ -1,6 +1,6 @@
 #include "board.h"
 
-// petit roque : tour h -> f ; grand roque : tour a -> d
+// kingside castling: rook h -> f; queenside castling: rook a -> d
 static void	move_castle_rook(t_board *board, t_move move)
 {
 	int	rook_from;
@@ -20,7 +20,7 @@ static void	move_castle_rook(t_board *board, t_move move)
 	board->board[rook_from] = '.';
 }
 
-// coin quitte ou pris : plus de roque de ce cote
+// corner left or captured: no more castling on that side
 static void	clear_corner_right(t_board *board, int square)
 {
 	if (square == 0)
@@ -33,6 +33,7 @@ static void	clear_corner_right(t_board *board, int square)
 		board->castle_black.castle = 0;
 }
 
+// a king move removes both rights, a rook leaving or captured removes one
 static void	update_castle_rights(t_board *board, char piece, t_move move)
 {
 	if (piece == 'K')
@@ -49,7 +50,7 @@ static void	update_castle_rights(t_board *board, char piece, t_move move)
 	clear_corner_right(board, move.end);
 }
 
-// ne verifie pas la legalite ; promotion toujours en dame
+// does not check legality; always promotes to a queen
 void	play_move(t_board *board, t_move move)
 {
 	char	piece;

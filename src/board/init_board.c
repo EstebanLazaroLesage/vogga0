@@ -1,5 +1,6 @@
 #include "board.h"
 
+// sets up the starting position, white to move
 int	init_board(t_board *board)
 {
 	bzero(board, sizeof(t_board));

@@ -1,9 +1,9 @@
 #include "ai.h"
 #include "rules.h"
 
-// Les bons coups d'abord : alpha-beta coupe plus tot, la note ne change pas
+// Good moves first: alpha-beta prunes earlier, the score does not change
 
-// prise, prise en passant ou promotion
+// capture, en passant capture or promotion
 static int	is_capture(t_board *board, t_move move)
 {
 	int	is_pawn;
@@ -18,7 +18,7 @@ static int	is_capture(t_board *board, t_move move)
 	return (0);
 }
 
-// '.' = prise en passant (case d'arrivee vide)
+// '.' = en passant capture (empty end square)
 static int	capture_value(char piece)
 {
 	switch (tolower(piece))
@@ -35,6 +35,7 @@ static int	capture_value(char piece)
 	}
 }
 
+// swaps two moves and their scores
 static void	swap_moves(t_move_list *move_list, int *score, int a, int b)
 {
 	t_move	move;
@@ -48,8 +49,8 @@ static void	swap_moves(t_move_list *move_list, int *score, int a, int b)
 	score[b] = tmp;
 }
 
-// MVV-LVA (x 16 : la victime prime toujours sur l'attaquant) + 1000 pour
-// passer avant les coups calmes (0) ; promotion = une dame en plus
+// MVV-LVA (x 16: the victim always outweighs the attacker) + 1000 to come
+// before quiet moves (0); promotion = one extra queen
 static int	move_score(t_board *board, t_move move)
 {
 	int	score;
@@ -64,7 +65,7 @@ static int	move_score(t_board *board, t_move move)
 	return (score);
 }
 
-// tri a bulles decroissant, stable : a score egal, l'ordre est garde
+// descending bubble sort, stable: equal scores keep their order
 static void	sort_moves(t_move_list *move_list, int *score)
 {
 	int	swapped;
@@ -84,7 +85,7 @@ static void	sort_moves(t_move_list *move_list, int *score)
 	}
 }
 
-// filtrage sur place : counter <= i
+// in-place filtering: counter <= i
 void	order_capture(t_board *board, t_move_list *move_list)
 {
 	int		score[MAX_MOVES];
@@ -105,6 +106,7 @@ void	order_capture(t_board *board, t_move_list *move_list)
 	sort_moves(move_list, score);
 }
 
+// sorts all moves: captures first, best ones first, then quiet moves
 void	order_moves(t_board *board, t_move_list *move_list)
 {
 	int	score[MAX_MOVES];

@@ -1,11 +1,12 @@
 #include "rules.h"
 
+// -1, 0 or 1
 static int	get_sign(int num)
 {
 	return ((num > 0) - (num < 0));
 }
 
-// 1 si une piece bloque entre start et end (end non teste)
+// 1 if a piece blocks the way between start and end (end not tested)
 int	slide_move(t_board *board, t_move move)
 {
 	int	step;

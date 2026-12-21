@@ -1,5 +1,6 @@
 #include "rules.h"
 
+// 0 for an L-shaped jump, 1 otherwise (knights jump, nothing blocks them)
 int	knight_move(t_board *board, t_move move)
 {
 	(void)board;

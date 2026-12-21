@@ -1,7 +1,7 @@
 #include "ai.h"
 #include "rules.h"
 
-// les blancs prennent le max, les noirs le min ; quiescence a depth == 0
+// white takes the max, black the min; quiescence at depth == 0
 int	minimax(t_board *board, int depth, int alpha, int beta)
 {
 	int			extremum;

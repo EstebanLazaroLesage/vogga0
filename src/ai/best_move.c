@@ -1,7 +1,7 @@
 #include "ai.h"
 #include "rules.h"
 
-// les blancs gardent la plus grande note, les noirs la plus petite
+// white keeps the highest score, black the lowest
 t_move	best_move(t_board *board, int depth)
 {
 	t_move_list	move_list;

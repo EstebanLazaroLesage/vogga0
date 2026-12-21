@@ -1,9 +1,9 @@
 #include "directions.h"
 #include "rules.h"
 
-// Chaque generateur propose des cases, try_square verifie et ajoute
+// Each generator proposes squares, try_square checks and adds them
 
-// ignore le coup si list est pleine (ne devrait jamais arriver)
+// ignores the move if list is full (should never happen)
 static void	add_move(t_move_list *list, t_move move)
 {
 	if (list->count >= MAX_MOVES)
@@ -12,8 +12,8 @@ static void	add_move(t_move_list *list, t_move move)
 	list->count++;
 }
 
-// ajoute from -> (col, row) s'il est dans le plateau et legal.
-// 1 si la case est dans le plateau et vide : une piece qui glisse peut continuer
+// adds from -> (col, row) if it is on the board and legal.
+// 1 if the square is on the board and empty: a sliding piece can keep going
 static int	try_square(t_board *board, t_move_list *list, int from, int col,
 		int row)
 {
@@ -29,6 +29,7 @@ static int	try_square(t_board *board, t_move_list *list, int from, int col,
 	return (board->board[to] == '.');
 }
 
+// the 8 knight jumps from from
 static void	gen_knight_moves(t_board *board, t_move_list *list, int from)
 {
 	int	col;
@@ -41,7 +42,7 @@ static void	gen_knight_moves(t_board *board, t_move_list *list, int from)
 			row + g_knight_jumps[i][1]);
 }
 
-// depuis e1 / e8, propose aussi les roques (king_move tranche)
+// from e1 / e8, also proposes castling (king_move decides)
 static void	gen_king_moves(t_board *board, t_move_list *list, int from)
 {
 	int	col;
@@ -52,7 +53,7 @@ static void	gen_king_moves(t_board *board, t_move_list *list, int from)
 	for (int i = 0; i < NB_KING_STEPS; i++)
 		try_square(board, list, from, col + g_king_steps[i][0],
 			row + g_king_steps[i][1]);
-	// roques : 2 colonnes vers h ou vers a, depuis e1 / e8 seulement
+	// castling: 2 files towards h or towards a, from e1 / e8 only
 	if (from == 4 || from == 60)
 	{
 		try_square(board, list, from, col + 2, row);
@@ -60,8 +61,8 @@ static void	gen_king_moves(t_board *board, t_move_list *list, int from)
 	}
 }
 
-// avance dans chaque direction tant que la case est vide ; la premiere case
-// occupee est essayee (prise) puis on s'arrete
+// moves in each direction while the square is empty; the first occupied
+// square is tried (capture), then it stops
 static void	gen_slide_moves(t_board *board, t_move_list *list, int from,
 		const int dirs[][2], int nb_dirs)
 {
@@ -80,6 +81,7 @@ static void	gen_slide_moves(t_board *board, t_move_list *list, int from,
 	}
 }
 
+// single and double push, and both diagonal captures (en passant included)
 static void	gen_pawn_moves(t_board *board, t_move_list *list, int from)
 {
 	int	col;
@@ -95,6 +97,7 @@ static void	gen_pawn_moves(t_board *board, t_move_list *list, int from)
 	try_square(board, list, from, col - 1 * dir, row + 1 * dir);
 }
 
+// all legal moves of the side to move, in list
 void	gen_legal_moves(t_board *board, t_move_list *list)
 {
 	list->count = 0;
