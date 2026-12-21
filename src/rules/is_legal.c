@@ -1,6 +1,7 @@
-#include "board.h"
+#include "rules.h"
 
-int	legal(t_board *board, t_move move)
+// 1 aussi si la case de depart est vide
+int	piece_move(t_board *board, t_move move)
 {
 	switch (board->board[move.start])
 	{
@@ -27,7 +28,7 @@ int	legal(t_board *board, t_move move)
 	}
 }
 
-// move.start / move.end = indices des cases de depart / d'arrivee
+// tests du moins cher au plus cher : is_check en dernier
 int	is_legal(t_board *board, t_move move)
 {
 	if (move.start == move.end)
@@ -42,11 +43,9 @@ int	is_legal(t_board *board, t_move move)
 		return (0);
 	else if (!!isupper(board->board[move.start]) != (board->turn % 2 == 0))
 		return (0);
-	else if (is_pinned(board, move))
+	else if (piece_move(board, move))
 		return (0);
 	else if (is_check(board, move))
-		return (0);
-	else if (legal(board, move))
 		return (0);
 	return (1);
 }

@@ -1,0 +1,21 @@
+#include "input.h"
+
+// sans le '\n' ; une ligne trop longue est videe et le reste jete
+int	read_line(char *line, int size)
+{
+	int	len;
+	int	c;
+
+	if (!fgets(line, size, stdin))
+		return (0);
+	len = strlen(line);
+	if (len > 0 && line[len - 1] == '\n')
+		line[len - 1] = '\0';
+	else if (len == size - 1)
+	{
+		while ((c = getchar()) != '\n' && c != EOF)
+			;
+		line[0] = '\0';
+	}
+	return (1);
+}

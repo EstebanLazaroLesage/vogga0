@@ -10,26 +10,46 @@ CFLAGS		+= $(WFLAGS)
 endif
 
 BIN_DIR		= bin
+SRC_DIR		= src
+INC_DIR		= include
 
-INCLUDES	= -I.
+INCLUDES	= -I$(INC_DIR)
 
-SRCS		= board.c \
-			  utils.c \
-			  game_logic/play.c \
-			  game_logic/is_legal.c \
-			  game_logic/is_pinned.c \
-			  game_logic/is_check.c \
-			  game_logic/move/pawn_move.c \
-			  game_logic/move/rook_move.c \
-			  game_logic/move/bishop_move.c \
-			  game_logic/move/knight_move.c \
-			  game_logic/move/queen_move.c \
-			  game_logic/move/king_move.c \
-			  game_logic/move/slide_move.c \
-			  parsing/parse.c \
-			  display/print_board.c
+# src/main.c          point d'entree
+# src/board/          creer et modifier un plateau
+# src/rules/          regles : legalite d'un coup, echec, attaques, mat
+# src/rules/moves/    deplacement propre a chaque piece
+# src/game/           boucle de jeu
+# src/input/          lecture des coups
+# src/display/        affichage du plateau
+SRCS		= main.c \
+			  board/init_board.c \
+			  board/make_move.c \
+			  board/play_move.c \
+			  rules/is_legal.c \
+			  rules/is_check.c \
+			  rules/is_attacked.c \
+			  rules/generate_moves.c \
+			  rules/mate.c \
+			  rules/moves/pawn_move.c \
+			  rules/moves/knight_move.c \
+			  rules/moves/bishop_move.c \
+			  rules/moves/rook_move.c \
+			  rules/moves/queen_move.c \
+			  rules/moves/king_move.c \
+			  rules/moves/slide_move.c \
+			  game/game_loop.c \
+			  input/parse_move.c \
+			  input/read_line.c \
+			  input/get_side.c \
+			  display/print_board.c \
+			  ai/evaluate.c \
+			  ai/best_move.c \
+			  ai/minimax.c \
+			  ai/quiescence.c \
+			  ai/move_order.c
 OBJS		= $(addprefix $(BIN_DIR)/, $(SRCS:.c=.o))
-HEADERS		= board.h
+HEADERS		= $(wildcard $(INC_DIR)/*.h)
 FLAGS_FILE	= $(BIN_DIR)/.cflags
 
 all: $(NAME)
@@ -37,7 +57,7 @@ all: $(NAME)
 $(NAME): $(OBJS)
 	@$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
-$(BIN_DIR)/%.o: %.c $(HEADERS) $(FLAGS_FILE) | $(BIN_DIR)
+$(BIN_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) $(FLAGS_FILE) | $(BIN_DIR)
 	@mkdir -p $(dir $@)
 	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
